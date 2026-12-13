@@ -24,6 +24,8 @@
           saved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         document.documentElement.setAttribute('data-theme', saved);
+        var uiStyle = localStorage.getItem('cairo_ui_style');
+        document.documentElement.setAttribute('data-ui', uiStyle === 'modern' ? 'modern' : 'vintage');
       } catch (e) {}
     })();
   </script>
@@ -2183,7 +2185,1044 @@
       body.print-size-a3 .occ-svg-icon { width: 3.2mm !important; height: 3.2mm !important; }
     }
   </style>
-</head>
+</head>  <style id="v2-features-style">
+    /* ==========================================================================
+       إضافات v2: تبويبات العرض + السبحة + بطاقة الصلاة على النبي + اختيار المدينة
+       + اختيار صوت الأذان.  كل الأنماط الجديدة معزولة بأسماء خاصة بها.
+       ========================================================================== */
+
+    /* ---------- تبويبات العرض ---------- */
+    .view-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      margin: 0 auto 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      width: max-content;
+      max-width: 100%;
+      box-shadow: var(--shadow-1);
+    }
+
+    .view-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 7px 18px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: color .18s ease, background-color .18s ease, box-shadow .18s ease;
+    }
+
+    .view-tab .ico { width: 16px; height: 16px; }
+    .view-tab:hover { color: var(--ink); }
+
+    .view-tab.is-active {
+      background: linear-gradient(140deg, var(--brand-2), var(--brand));
+      color: #F4FBF8;
+      box-shadow: 0 8px 18px -12px rgba(11, 83, 69, .9);
+    }
+
+    [data-theme="dark"] .view-tab.is-active { color: var(--brand-ink); }
+
+    #tasbih-view { display: none; }
+
+    body.view-tasbih-active #tasbih-view { display: block; }
+
+    @media screen {
+      body.view-tasbih-active .hero,
+      body.view-tasbih-active .toolbar-card,
+      body.view-tasbih-active .adhkar-ticker-bar,
+      body.view-tasbih-active .table-card { display: none !important; }
+    }
+
+    /* ---------- السبحة الإلكترونية ---------- */
+    .tasbih-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .tasbih-main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 20px 20px;
+    }
+
+    .tasbih-main .card-head { width: 100%; }
+
+    .tb-dhikr-name {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--brand);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .tasbih-btn {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      border: 0;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      padding: 0;
+      color: #F4FBF8;
+      background: linear-gradient(150deg, #0F7A64 0%, #0B5345 62%, #073A31 100%);
+      box-shadow: 0 20px 44px -24px rgba(11, 83, 69, .95), inset 0 2px 0 rgba(255, 255, 255, .18);
+      transition: transform .12s ease, box-shadow .2s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .tasbih-btn::before {
+      content: "";
+      position: absolute;
+      inset: -11px;
+      border-radius: 50%;
+      background: conic-gradient(var(--gold-2) calc(var(--p, 0) * 1%), rgba(127, 144, 137, .18) 0);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+      pointer-events: none;
+    }
+
+    .tasbih-btn:active { transform: scale(.962); }
+    .tasbih-btn.pulse { animation: tb-pulse .26s ease; }
+
+    @keyframes tb-pulse {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(.952); }
+      100% { transform: scale(1); }
+    }
+
+    .tb-count {
+      font-family: var(--font-mono);
+      font-size: 58px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -.02em;
+    }
+
+    .tb-count-lbl { font-size: 12px; font-weight: 700; opacity: .78; }
+
+    .tb-progress {
+      width: 100%;
+      max-width: 320px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      overflow: hidden;
+    }
+
+    .tb-progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--brand-2), var(--gold-2));
+      transition: width .22s ease;
+    }
+
+    .tb-targets, .tb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .tb-chip {
+      min-height: 34px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .16s ease;
+    }
+
+    .tb-chip:hover { border-color: var(--line-strong); color: var(--ink); }
+
+    .tb-chip.is-on {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    [data-theme="dark"] .tb-chip.is-on { color: var(--brand-2); }
+
+    .tasbih-side { display: grid; gap: 14px; align-content: start; }
+
+    .tb-dhikr-list { display: grid; gap: 8px; margin-top: 10px; }
+
+    .tb-dhikr-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: start;
+      transition: .16s ease;
+    }
+
+    .tb-dhikr-item:hover { border-color: var(--brand-2); background: var(--surface-3); }
+
+    .tb-dhikr-item.is-on {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    [data-theme="dark"] .tb-dhikr-item.is-on { color: var(--brand-2); }
+
+    .tb-dhikr-item .cnt {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-3);
+      flex-shrink: 0;
+    }
+
+    .tb-dhikr-item.is-on .cnt { color: inherit; }
+
+    .tb-stats { display: grid; gap: 8px; margin-top: 10px; }
+
+    .tb-stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+    }
+
+    .tb-stat-row strong {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .tb-hint {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* ---------- بطاقة الصلاة على النبي ﷺ ---------- */
+    .salawat-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow-1);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color .3s ease, box-shadow .3s ease;
+    }
+
+    .salawat-card.is-off { opacity: .78; }
+
+    .salawat-card.is-active {
+      border-color: rgba(216, 174, 74, .65);
+      background: linear-gradient(158deg, #1D5B4C 0%, #12453A 58%, #0B3029 100%);
+      color: #F7F2E4;
+      box-shadow: 0 18px 40px -26px rgba(11, 83, 69, .9);
+      opacity: 1;
+    }
+
+    .salawat-card.is-active::after {
+      content: "";
+      position: absolute;
+      inset-inline-end: -46px;
+      top: -56px;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(216, 174, 74, .34), transparent 68%);
+      pointer-events: none;
+    }
+
+    .salawat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .salawat-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--brand);
+    }
+
+    .salawat-card.is-active .salawat-title { color: #F3E3B8; }
+    .salawat-title .ico { width: 17px; height: 17px; flex-shrink: 0; }
+
+    .salawat-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    .salawat-card.is-active .salawat-badge {
+      background: rgba(216, 174, 74, .22);
+      color: #F0CC77;
+    }
+
+    .salawat-body {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .salawat-count-box { display: flex; flex-direction: column; gap: 2px; }
+
+    .salawat-count {
+      font-family: var(--font-mono);
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--brand);
+    }
+
+    .salawat-card.is-active .salawat-count { color: #F6E7BC; }
+
+    .salawat-count-lbl { font-size: 11px; font-weight: 700; color: var(--ink-3); }
+    .salawat-card.is-active .salawat-count-lbl { color: rgba(247, 242, 228, .72); }
+
+    .salawat-add-btn {
+      margin-inline-start: auto;
+      min-height: 46px;
+      padding: 10px 20px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: linear-gradient(140deg, var(--brand-2), var(--brand));
+      color: #F4FBF8;
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 22px -14px rgba(11, 83, 69, .9);
+      transition: transform .12s ease, filter .18s ease;
+    }
+
+    .salawat-card.is-active .salawat-add-btn {
+      background: linear-gradient(140deg, var(--gold-2), var(--gold));
+      color: #2A1F06;
+      box-shadow: 0 12px 24px -16px rgba(216, 174, 74, .95);
+    }
+
+    .salawat-add-btn:active { transform: scale(.97); }
+    .salawat-add-btn .ico { width: 17px; height: 17px; }
+
+    .salawat-note {
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.7;
+      color: var(--ink-3);
+      position: relative;
+      z-index: 1;
+    }
+
+    .salawat-card.is-active .salawat-note { color: rgba(247, 242, 228, .8); }
+
+    .salawat-foot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .salawat-mini-btn {
+      min-height: 30px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .salawat-card.is-active .salawat-mini-btn {
+      border-color: rgba(247, 242, 228, .28);
+      background: rgba(247, 242, 228, .1);
+      color: #F3E3B8;
+    }
+
+    .salawat-mini-btn:hover { filter: brightness(1.06); }
+
+    /* ---------- زر المدينة ---------- */
+    .city-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .16s ease;
+      max-width: 100%;
+    }
+
+    .city-btn:hover { border-color: var(--brand-2); color: var(--brand); }
+    .city-btn .ico { width: 15px; height: 15px; flex-shrink: 0; color: var(--gold); }
+    .city-btn .chev { width: 13px; height: 13px; color: var(--ink-3); flex-shrink: 0; }
+
+    /* ---------- نافذة اختيار المدينة ---------- */
+    .v2-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(6, 20, 17, .55);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+    }
+
+    .v2-modal-backdrop.is-open { display: flex; }
+
+    .v2-modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: min(84vh, 720px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 18px;
+      border-radius: var(--radius-xl);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-2);
+    }
+
+    .v2-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .v2-modal-title { font-size: 15px; font-weight: 800; color: var(--ink); }
+
+    .v2-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .v2-close:hover { color: var(--ink); border-color: var(--line-strong); }
+
+    .v2-search {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .v2-search:focus { outline: 2px solid var(--brand-2); outline-offset: 1px; }
+
+    .v2-city-scroll {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-inline-end: 4px;
+    }
+
+    .v2-city-group-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--brand);
+      letter-spacing: .01em;
+      padding: 2px 2px 7px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 7px;
+    }
+
+    .v2-city-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 7px;
+    }
+
+    .v2-city-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: start;
+      transition: .15s ease;
+    }
+
+    .v2-city-item:hover { border-color: var(--brand-2); background: var(--surface-3); }
+
+    .v2-city-item.is-on {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    [data-theme="dark"] .v2-city-item.is-on { color: var(--brand-2); }
+
+    .v2-city-item .cc { font-size: 10.5px; font-weight: 700; color: var(--ink-3); }
+
+    .v2-empty {
+      padding: 16px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+    }
+
+    /* ---------- لوحة اختيار صوت الأذان ---------- */
+    .adhan-voice-panel {
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(216, 174, 74, .35);
+      background: rgba(6, 32, 27, .55);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+
+    .adhan-voice-panel.is-open { display: flex; }
+
+    .avp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .avp-head strong { font-size: 12.5px; font-weight: 800; color: #F3E3B8; }
+
+    .avp-src { font-size: 10.5px; font-weight: 600; color: rgba(243, 227, 184, .62); }
+
+    .avp-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .avp-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: rgba(247, 242, 228, .85);
+      min-width: 74px;
+    }
+
+    .avp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .avp-chip {
+      min-height: 30px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 242, 228, .22);
+      background: rgba(247, 242, 228, .07);
+      color: rgba(247, 242, 228, .82);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+
+    .avp-chip:hover { background: rgba(247, 242, 228, .14); color: #FFFFFF; }
+
+    .avp-chip.is-on {
+      background: linear-gradient(140deg, var(--gold-2), var(--gold));
+      border-color: transparent;
+      color: #2A1F06;
+    }
+
+    .avp-foot {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 9px;
+      border-top: 1px solid rgba(247, 242, 228, .16);
+    }
+
+    .avp-vol {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: rgba(247, 242, 228, .85);
+    }
+
+    .avp-vol input[type="range"] { width: 108px; accent-color: var(--gold-2); }
+
+    .avp-vol span { font-family: var(--font-mono); font-size: 11px; min-width: 34px; }
+
+    .avp-btn {
+      min-height: 30px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 242, 228, .28);
+      background: rgba(247, 242, 228, .1);
+      color: #F3E3B8;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .avp-btn:hover { background: rgba(247, 242, 228, .18); }
+
+    /* ---------- استجابة الشاشات الصغيرة ---------- */
+    @media (max-width: 860px) {
+      .tasbih-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 720px) {
+      .view-tabs { width: 100%; justify-content: center; }
+      .view-tab { flex: 1 1 0; justify-content: center; padding: 7px 10px; }
+      .tasbih-btn { width: 190px; height: 190px; }
+      .tb-count { font-size: 48px; }
+      .tb-dhikr-name { font-size: 22px; }
+      .salawat-body { flex-wrap: wrap; }
+      .salawat-add-btn { margin-inline-start: 0; width: 100%; justify-content: center; }
+      .v2-city-grid { grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); }
+      .avp-label { min-width: 100%; }
+    }
+
+    /* ---------- الطباعة: لا تظهر أي من عناصر v2 ---------- */
+    @media print {
+      .view-tabs,
+      #tasbih-view,
+      .salawat-card,
+      .v2-modal-backdrop,
+      .adhan-voice-panel { display: none !important; }
+    }
+
+    /* ==========================================================================
+       ثيم الواجهة "إسلامي عتيق" (الافتراضي) — ورق بيج، أخضر داكن وذهبي، خط أميري
+       يُطبّق على الشاشة فقط حتى تبقى الطباعة كما هي.
+       ========================================================================== */
+    @media screen {
+
+      html[data-ui="vintage"] {
+        --bg: #F3EAD6;
+        --bg-grad:
+          radial-gradient(circle at 16% 8%, rgba(154, 118, 40, .09), transparent 44%),
+          radial-gradient(circle at 84% 92%, rgba(20, 68, 47, .08), transparent 46%),
+          repeating-linear-gradient(45deg, rgba(154, 118, 40, .05) 0 1px, transparent 1px 10px),
+          repeating-linear-gradient(-45deg, rgba(20, 68, 47, .035) 0 1px, transparent 1px 10px);
+
+        --surface: #FBF5E6;
+        --surface-2: #F7EFDB;
+        --surface-3: #EFE3C6;
+        --ink: #22301F;
+        --ink-2: #4B4433;
+        --ink-3: #7B7059;
+        --line: #DCCBA4;
+        --line-strong: #C0A874;
+
+        --brand: #14442F;
+        --brand-2: #1F6B4A;
+        --brand-ink: #F7F1E0;
+        --brand-soft: #E7EEDC;
+        --gold: #9A7628;
+        --gold-2: #C9A44C;
+        --gold-soft: #F4E8C8;
+
+        --radius-xl: 10px;
+        --radius-lg: 8px;
+        --radius-md: 6px;
+        --shadow-1: 0 1px 0 rgba(154, 118, 40, .20), 0 10px 24px -20px rgba(34, 48, 31, .55);
+        --shadow-2: 0 2px 0 rgba(154, 118, 40, .24), 0 24px 46px -32px rgba(34, 48, 31, .60);
+
+        --fasting-bg: #EAF0DE;
+        --fasting-border: #1F6B4A;
+        --white-day-bg: #F8EDCC;
+        --white-day-border: #9A7628;
+        --friday-day-bg: #F7EFD9;
+        --friday-border: #9A7628;
+        --today-row-bg: rgba(20, 68, 47, .10);
+        --today-row-border: #14442F;
+      }
+
+      html[data-ui="vintage"][data-theme="dark"] {
+        --bg: #0E1A15;
+        --bg-grad:
+          radial-gradient(circle at 16% 8%, rgba(217, 183, 96, .10), transparent 46%),
+          radial-gradient(circle at 84% 92%, rgba(31, 107, 74, .14), transparent 46%),
+          repeating-linear-gradient(45deg, rgba(217, 183, 96, .035) 0 1px, transparent 1px 11px);
+        --surface: #132119;
+        --surface-2: #17281E;
+        --surface-3: #1D3226;
+        --ink: #EFE7D2;
+        --ink-2: #C6BBA0;
+        --ink-3: #93896F;
+        --line: #2A3A2C;
+        --line-strong: #3E5238;
+        --brand: #D9B760;
+        --brand-2: #EFD08A;
+        --brand-ink: #14180E;
+        --brand-soft: rgba(217, 183, 96, .14);
+        --gold: #D9B760;
+        --gold-2: #EFD08A;
+        --gold-soft: rgba(217, 183, 96, .12);
+        --fasting-bg: rgba(31, 107, 74, .22);
+        --fasting-border: #4FB98C;
+        --white-day-bg: rgba(217, 183, 96, .16);
+        --white-day-border: #D9B760;
+        --friday-day-bg: rgba(217, 183, 96, .10);
+        --friday-border: #D9B760;
+        --today-row-bg: rgba(217, 183, 96, .14);
+        --today-row-border: #D9B760;
+        --shadow-1: 0 1px 0 rgba(217, 183, 96, .12), 0 10px 24px -20px rgba(0, 0, 0, .8);
+        --shadow-2: 0 2px 0 rgba(217, 183, 96, .16), 0 24px 46px -30px rgba(0, 0, 0, .9);
+      }
+
+      /* وضع رمضان يبقى مميزاً داخل الثيم العتيق */
+      html[data-ui="vintage"] body.ramadan-mode-active {
+        --bg: #141026;
+        --surface: #1B1738;
+        --surface-2: #211C42;
+        --surface-3: #27214D;
+        --ink: #F4F0FF;
+        --ink-2: #CFC7F0;
+        --ink-3: #A39AD0;
+        --line: #322A5E;
+        --line-strong: #453B7A;
+        --brand: #E0B54C;
+        --brand-2: #F0CC77;
+        --brand-soft: rgba(224, 181, 76, .14);
+        --gold: #E0B54C;
+        --gold-2: #F0CC77;
+      }
+
+      /* ---------- الخطوط: أميري للعناوين، Cairo للنصوص ---------- */
+      html[data-ui="vintage"] .brand-text h1,
+      html[data-ui="vintage"] .card-title,
+      html[data-ui="vintage"] #displayed-hijri-month-title,
+      html[data-ui="vintage"] .date-hijri,
+      html[data-ui="vintage"] .prayer-title,
+      html[data-ui="vintage"] .tb-dhikr-name,
+      html[data-ui="vintage"] .salawat-title,
+      html[data-ui="vintage"] .ramadan-widget-title,
+      html[data-ui="vintage"] .v2-modal-title,
+      html[data-ui="vintage"] .avp-head strong,
+      html[data-ui="vintage"] .print-only-header h1 {
+        font-family: var(--font-serif);
+        font-weight: 700;
+        letter-spacing: 0;
+      }
+
+      html[data-ui="vintage"] .brand-text h1 { font-size: 20px; }
+      html[data-ui="vintage"] .card-title { font-size: 15px; }
+      html[data-ui="vintage"] #displayed-hijri-month-title { font-size: 26px; color: var(--brand); }
+      html[data-ui="vintage"] .prayer-title { font-size: 30px; }
+
+      /* ---------- إطار الصفحة والنقوش ---------- */
+      html[data-ui="vintage"] .app-shell {
+        box-shadow: inset 0 0 0 1px var(--line-strong);
+        border-radius: 12px;
+        padding-top: 18px;
+      }
+
+      html[data-ui="vintage"] .app-bar {
+        border-bottom: 1px solid var(--gold);
+        box-shadow: 0 1px 0 rgba(201, 164, 76, .45);
+      }
+
+      html[data-ui="vintage"] .brand-mark {
+        border-radius: 8px;
+        background: linear-gradient(150deg, var(--brand-2), var(--brand) 72%);
+        box-shadow: inset 0 0 0 1px rgba(201, 164, 76, .75), 0 6px 14px -10px rgba(20, 68, 47, .9);
+      }
+
+      /* فاصل مزخرف */
+      .ornament-divider { display: none; }
+
+      html[data-ui="vintage"] .ornament-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 16px auto 6px;
+        max-width: 560px;
+        color: var(--gold);
+      }
+
+      html[data-ui="vintage"] .ornament-divider::before,
+      html[data-ui="vintage"] .ornament-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--gold-2) 18%, var(--gold) 50%, var(--gold-2) 82%, transparent);
+        opacity: .85;
+      }
+
+      html[data-ui="vintage"] .ornament-divider .orn-dot {
+        width: 8px;
+        height: 8px;
+        transform: rotate(45deg);
+        border: 1px solid var(--gold);
+        background: var(--gold-soft);
+        flex-shrink: 0;
+      }
+
+      html[data-ui="vintage"] .ornament-divider .orn-dot.small {
+        width: 5px;
+        height: 5px;
+        border-color: var(--gold-2);
+        background: transparent;
+      }
+
+      /* ---------- البطاقات: إطار ذهبي مزدوج ---------- */
+      html[data-ui="vintage"] .card,
+      html[data-ui="vintage"] .toolbar-card,
+      html[data-ui="vintage"] .table-card,
+      html[data-ui="vintage"] .salawat-card {
+        border: 1px solid var(--line-strong);
+        box-shadow: inset 0 0 0 1px rgba(154, 118, 40, .16), var(--shadow-1);
+      }
+
+      html[data-ui="vintage"] .toolbar-card,
+      html[data-ui="vintage"] .table-card { border-radius: 10px; }
+
+      /* ---------- كارت الصلاة القادمة ---------- */
+      html[data-ui="vintage"] .next-prayer-card {
+        border: 1px solid rgba(201, 164, 76, .55);
+        background: linear-gradient(155deg, #14452F 0%, #0E3527 56%, #082A20 100%);
+      }
+
+      html[data-ui="vintage"] .next-prayer-card::before {
+        content: "";
+        position: absolute;
+        inset: 9px;
+        border: 1px solid rgba(201, 164, 76, .38);
+        border-radius: 6px;
+        pointer-events: none;
+        z-index: 3;
+      }
+
+      html[data-ui="vintage"] body.ramadan-mode-active .next-prayer-card {
+        background: linear-gradient(155deg, #241F52 0%, #1B1740 56%, #13112E 100%);
+      }
+
+      /* ---------- التبويبات والأزرار ---------- */
+      html[data-ui="vintage"] .view-tabs {
+        border-radius: 10px;
+        border: 1px solid var(--gold);
+        background: var(--surface);
+        box-shadow: inset 0 0 0 1px rgba(154, 118, 40, .14);
+      }
+
+      html[data-ui="vintage"] .view-tab {
+        border-radius: 6px;
+        font-family: var(--font-serif);
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      html[data-ui="vintage"] .view-tab.is-active {
+        background: linear-gradient(140deg, var(--brand-2), var(--brand));
+        color: var(--brand-ink);
+        box-shadow: none;
+      }
+
+      html[data-ui="vintage"] .btn,
+      html[data-ui="vintage"] .nav-btn,
+      html[data-ui="vintage"] .hijri-offset-btn,
+      html[data-ui="vintage"] .city-btn { border-radius: 7px; }
+
+      html[data-ui="vintage"] .btn-primary {
+        background: linear-gradient(140deg, var(--brand-2), var(--brand));
+        box-shadow: inset 0 0 0 1px rgba(201, 164, 76, .5);
+      }
+
+      html[data-ui="vintage"] .btn-primary:hover {
+        background: linear-gradient(140deg, var(--brand), var(--brand-2));
+      }
+
+      /* ---------- الجدول ---------- */
+      html[data-ui="vintage"] table.prayer-table thead th {
+        background: var(--surface-3);
+        color: var(--brand);
+        border-bottom: 2px solid var(--gold);
+        font-family: var(--font-serif);
+        font-size: 14px;
+      }
+
+      html[data-ui="vintage"] table.prayer-table tbody td { border-bottom: 1px dotted var(--line-strong); }
+
+      html[data-ui="vintage"] .legend-item { font-size: 11.5px; }
+
+      /* ---------- عناصر v2 داخل الثيم العتيق ---------- */
+      html[data-ui="vintage"] .tasbih-btn {
+        background: linear-gradient(150deg, var(--brand-2) 0%, var(--brand) 62%, #0B3125 100%);
+        box-shadow: inset 0 0 0 2px rgba(201, 164, 76, .55), 0 18px 40px -24px rgba(20, 68, 47, .9);
+      }
+
+      html[data-ui="vintage"] .tb-chip.is-on,
+      html[data-ui="vintage"] .v2-city-item.is-on {
+        background: var(--brand-soft);
+        border-color: var(--gold);
+        color: var(--brand);
+      }
+
+      html[data-ui="vintage"] .tb-dhikr-item { border-radius: 6px; }
+
+      html[data-ui="vintage"] .salawat-card.is-active {
+        background: linear-gradient(158deg, #1B5540 0%, #123F31 58%, #0A2C24 100%);
+        border-color: var(--gold-2);
+      }
+
+      html[data-ui="vintage"] .salawat-card.is-active .salawat-title { color: #F3E3B8; }
+
+      /* ---------- شريط الأدوات ---------- */
+      html[data-ui="vintage"] .group-label {
+        font-family: var(--font-serif);
+        font-size: 13px;
+        color: var(--gold);
+      }
+
+      /* ---------- التجاوب ---------- */
+      @media (max-width: 720px) {
+        html[data-ui="vintage"] .brand-text h1 { font-size: 16px; }
+        html[data-ui="vintage"] #displayed-hijri-month-title { font-size: 21px; }
+        html[data-ui="vintage"] .prayer-title { font-size: 24px; }
+        html[data-ui="vintage"] .app-shell { box-shadow: none; border-radius: 0; }
+        html[data-ui="vintage"] table.prayer-table thead th { font-size: 12.5px; }
+        html[data-ui="vintage"] .ornament-divider { margin: 12px auto 4px; }
+      }
+
+      /* ---------- مبدّل نمط الواجهة ---------- */
+      .ui-style-switch {
+        display: inline-flex;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+      }
+
+      .ui-style-btn {
+        min-height: 30px;
+        padding: 5px 11px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--ink-2);
+        font-family: var(--font-ui);
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: .16s ease;
+      }
+
+      .ui-style-btn:hover { color: var(--ink); }
+
+      .ui-style-btn.is-on {
+        background: linear-gradient(140deg, var(--brand-2), var(--brand));
+        color: var(--brand-ink);
+        box-shadow: inset 0 0 0 1px rgba(201, 164, 76, .45);
+      }
+
+      [data-theme="dark"] .ui-style-btn.is-on { color: var(--brand-ink); }
+    }
+  </style>
+
 
 <body class="print-mode-official print-size-a4">
 
@@ -2245,6 +3284,20 @@
     </div>
   </header>
 
+
+  <div class="view-tabs" role="tablist" aria-label="تبديل العرض بين المواقيت والسبحة">
+    <button type="button" class="view-tab is-active" id="tab-prayer" data-view="prayer" role="tab" aria-selected="true" onclick="switchView('prayer')">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18" /><path d="M5 21V11a7 7 0 0 1 14 0v10" /><path d="M10 21v-4.5a2 2 0 0 1 4 0V21" /></svg>
+      <span>المواقيت</span>
+    </button>
+    <button type="button" class="view-tab" id="tab-tasbih" data-view="tasbih" role="tab" aria-selected="false" onclick="switchView('tasbih')">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="3" r="1.5" /><circle cx="12" cy="21" r="1.5" /><circle cx="3" cy="12" r="1.5" /><circle cx="21" cy="12" r="1.5" /><circle cx="5.6" cy="5.6" r="1.5" /><circle cx="18.4" cy="18.4" r="1.5" /><circle cx="18.4" cy="5.6" r="1.5" /><circle cx="5.6" cy="18.4" r="1.5" /></svg>
+      <span>السبحة</span>
+    </button>
+  </div>
+
+
+  <div class="ornament-divider" aria-hidden="true"><span class="orn-dot small"></span><span class="orn-dot"></span><span class="orn-dot small"></span></div>
   <main class="app-shell">
 
     <!-- زخارف الزوايا (تظهر في أنماط الطباعة الإسلامية فقط) -->
@@ -2272,6 +3325,68 @@
       <path class="corner-fill" d="M2 2C45 2 98 55 98 98C65 98 2 35 2 2Z" fill="#b8860b" fill-opacity="0.25" />
       <circle class="corner-fill" cx="22" cy="22" r="6" fill="#b8860b" />
     </svg>
+
+
+    <!-- تبويب السبحة الإلكترونية -->
+    <section id="tasbih-view" aria-label="السبحة الإلكترونية">
+      <div class="tasbih-grid">
+        <div class="card tasbih-main">
+          <div class="card-head">
+            <div class="card-title">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="3" r="1.4" /><circle cx="12" cy="21" r="1.4" /><circle cx="3" cy="12" r="1.4" /><circle cx="21" cy="12" r="1.4" /></svg>
+              <span>السبحة الإلكترونية</span>
+            </div>
+            <span class="card-meta" id="tb-vib-status">اهتزاز خفيف مع كل ضغطة</span>
+          </div>
+
+          <div class="tb-dhikr-name" id="tb-dhikr-name">سبحان الله</div>
+
+          <button type="button" class="tasbih-btn" id="tasbih-btn" onclick="tasbihTap()" aria-label="اضغط للتسبيح وزيادة العدّاد">
+            <span class="tb-count" id="tb-count">0</span>
+            <span class="tb-count-lbl">اضغط للتسبيح</span>
+          </button>
+
+          <div class="tb-progress" role="progressbar" aria-label="التقدّم نحو الهدف"><div class="tb-progress-bar" id="tb-progress-bar"></div></div>
+          <div class="tb-targets" id="tb-targets"></div>
+
+          <div class="tb-actions">
+            <button type="button" class="btn btn-sm" onclick="tasbihReset()" title="تصفير عدّاد الذكر الحالي">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
+              <span>تصفير</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="tb-vib-toggle" onclick="toggleTasbihVibration()" title="تشغيل أو إيقاف الاهتزاز">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="2.4" /><path d="M4 9v6M20 9v6" /></svg>
+              <span id="tb-vib-label">الاهتزاز: مفعّل</span>
+            </button>
+          </div>
+
+          <p class="tb-hint">كل ضغطة تُحفظ تلقائياً في هذا الجهاز، حتى لو قفلت الصفحة أو رجعت لها بعد يوم.</p>
+        </div>
+
+        <aside class="tasbih-side">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" /><path d="M8 12h8M8 16h5" /></svg>
+                <span>الأذكار</span>
+              </div>
+              <span class="card-meta">اختر الذكر ثم اضغط الدائرة</span>
+            </div>
+            <div class="tb-dhikr-list" id="tb-dhikr-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+                <span>الإحصاء</span>
+              </div>
+            </div>
+            <div class="tb-stats" id="tb-stats"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
 
     <!-- ترويسة الطباعة -->
     <div class="print-only-header">
@@ -2345,6 +3460,36 @@
                 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
                 <span>ملف الفجر</span>
               </button>
+
+              <button type="button" class="btn btn-sm btn-glass" id="btn-adhan-voices" onclick="toggleAdhanPanel()" title="اختيار صوت الأذان (المؤذن) للأذان العام وأذان الفجر">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+                <span>الأصوات</span>
+              </button>
+            </div>
+          </div>
+
+
+          <div class="adhan-voice-panel" id="adhan-voice-panel" aria-label="اختيار صوت الأذان">
+            <div class="avp-head">
+              <strong>اختيار صوت الأذان</strong>
+              <span class="avp-src">٤ نغمات من مكتبة islamcan.com الصوتية</span>
+            </div>
+            <div class="avp-row">
+              <span class="avp-label">الأذان العام</span>
+              <div class="avp-chips" id="avp-chips-general"></div>
+            </div>
+            <div class="avp-row">
+              <span class="avp-label">أذان الفجر</span>
+              <div class="avp-chips" id="avp-chips-fajr"></div>
+            </div>
+            <div class="avp-foot">
+              <label class="avp-vol">مستوى الصوت
+                <input type="range" id="adhan-volume" min="0" max="100" step="5" value="100" oninput="setAdhanVolume(this.value)" aria-label="مستوى صوت الأذان">
+                <span id="adhan-volume-val">100%</span>
+              </label>
+              <button type="button" class="avp-btn" onclick="previewAdhanVoice('general')">تجربة الأذان العام</button>
+              <button type="button" class="avp-btn" onclick="previewAdhanVoice('fajr')">تجربة أذان الفجر</button>
+              <button type="button" class="avp-btn" onclick="stopAllAdhanAudio()">إيقاف</button>
             </div>
           </div>
 
@@ -2353,6 +3498,37 @@
       </div>
 
       <aside class="side-col">
+
+        <!-- تذكير الصلاة على النبي ﷺ (مغرب الخميس ← مغرب الجمعة) -->
+        <div class="salawat-card is-off" id="salawat-card" aria-label="تذكير الصلاة على النبي محمد صلى الله عليه وسلم">
+          <div class="salawat-head">
+            <div class="salawat-title">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 14.4 8l5.3.8-3.9 3.7.9 5.3-4.7-2.5-4.7 2.5.9-5.3L4.3 8.8 9.6 8Z" /></svg>
+              <span>الصلاة على النبي ﷺ</span>
+            </div>
+            <span class="salawat-badge" id="salawat-badge">من مغرب الخميس</span>
+          </div>
+
+          <div class="salawat-body">
+            <div class="salawat-count-box">
+              <span class="salawat-count" id="salawat-count">0</span>
+              <span class="salawat-count-lbl" id="salawat-count-lbl">مرة في هذا الوقت المبارك</span>
+            </div>
+            <button type="button" class="salawat-add-btn" id="salawat-add-btn" onclick="salawatAdd()">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg>
+              <span>صلِّ على النبي</span>
+            </button>
+          </div>
+
+          <p class="salawat-note" id="salawat-note">وقت يُستحب فيه الإكثار من الصلاة على النبي ﷺ من مغرب يوم الخميس إلى مغرب يوم الجمعة.</p>
+
+          <div class="salawat-foot">
+            <button type="button" class="salawat-mini-btn" onclick="salawatReset()" title="تصفير عدّاد هذا الوقت">تصفير العدّاد</button>
+            <button type="button" class="salawat-mini-btn" id="salawat-notify-btn" onclick="enableSalawatNotification()">تفعيل الإشعار</button>
+            <span class="salawat-mini-btn" style="cursor:default" id="salawat-total">الإجمالي: 0</span>
+          </div>
+        </div>
+
         <!-- عدّاد رمضان -->
         <div class="ramadan-widget">
           <div class="ramadan-widget-header">
@@ -2390,7 +3566,7 @@
           <div class="card-head">
             <div class="card-title">
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></svg>
-              <span>الطقس في القاهرة الآن</span>
+              <span id="weather-city-title">الطقس في القاهرة الآن</span>
             </div>
             <span class="card-meta" id="weather-status-label">جارٍ التحديث...</span>
           </div>
@@ -2463,6 +3639,21 @@
       </div>
 
       <div class="actions-row">
+
+
+        <span class="group-label">الواجهة</span>
+        <div class="ui-style-switch" role="group" aria-label="اختيار نمط الواجهة">
+          <button type="button" class="ui-style-btn is-on" data-ui-style="vintage" onclick="setUiStyle('vintage')" title="واجهة إسلامية عتيقة: ورق بيج، أخضر داكن وذهبي، خط أميري ونقوش">إسلامي عتيق</button>
+          <button type="button" class="ui-style-btn" data-ui-style="modern" onclick="setUiStyle('modern')" title="الواجهة الحديثة">حديث</button>
+        </div>
+        <span class="group-sep" aria-hidden="true"></span>
+        <span class="group-label">المدينة</span>
+        <button type="button" class="city-btn" id="city-btn" onclick="openCityModal()" title="تغيير المدينة — يتغيّر معها الحساب والطقس والتوقيت ويُحفظ اختيارك">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="2.6" /></svg>
+          <span id="city-btn-label">القاهرة</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+        <span class="group-sep" aria-hidden="true"></span>
         <span class="group-label">الطباعة</span>
         <div class="print-style-selector" title="اختر تصميم الطباعة قبل الضغط على A4 أو A3">
           <span>نمط الطباعة:</span>
@@ -2513,6 +3704,8 @@
     </div>
 
     <!-- جدول مواقيت الشهر -->
+
+    <div class="ornament-divider" aria-hidden="true"><span class="orn-dot small"></span><span class="orn-dot"></span><span class="orn-dot small"></span></div>
     <section class="table-card" aria-label="جدول مواقيت الصلاة الشهري">
       <div class="table-head">
         <div class="legend">
@@ -2559,12 +3752,27 @@
     </div>
   </main>
 
+
+  <!-- نافذة اختيار المدينة -->
+  <div class="v2-modal-backdrop" id="city-modal" role="dialog" aria-modal="true" aria-labelledby="city-modal-title" onclick="if(event.target===this) closeCityModal()">
+    <div class="v2-modal">
+      <div class="v2-modal-head">
+        <span class="v2-modal-title" id="city-modal-title">اختر المدينة</span>
+        <button type="button" class="v2-close" onclick="closeCityModal()" aria-label="إغلاق">✕</button>
+      </div>
+      <input type="search" class="v2-search" id="city-search" placeholder="ابحث باسم المدينة…" oninput="filterCityList(this.value)" aria-label="بحث عن مدينة">
+      <div class="v2-city-scroll" id="city-list"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast-msg" role="status" aria-live="polite"></div>
   <script>
     /* ==========================================================================
        0) إعداد المدينة (CITY_CONFIG)
        ========================================================================== */
-    const CITY_CONFIG = {
+    /* المدينة الافتراضية: القاهرة — وتُستبدل بالمدينة المحفوظة إن وُجدت */
+    const CITY_CONFIG = Object.assign({
+      id: "cairo",
       name: "القاهرة",
       nameEn: "Cairo",
       lat: 30.0444,
@@ -2572,7 +3780,13 @@
       timezone: "Africa/Cairo",
       method: "Egyptian",
       madhab: "shafi"
-    };
+    }, (function () {
+      try {
+        const raw = localStorage.getItem('cairo_city_cfg');
+        const saved = raw ? JSON.parse(raw) : null;
+        return (saved && typeof saved === 'object') ? saved : {};
+      } catch (e) { return {}; }
+    })());
 
     /* ==========================================================================
        1) نظام تشغيل أصوات الأذان (الأذان العام + أذان الفجر "الصلاة خير من النوم")
@@ -2864,12 +4078,12 @@
           timestamp: Date.now()
         };
 
-        localStorage.setItem('cairo_weather_cache', JSON.stringify(weatherData));
+        localStorage.setItem(weatherCacheKey(), JSON.stringify(weatherData));
         renderWeatherUI(weatherData, false);
         if (manualRetry) showToast("تم تحديث حالة الطقس في القاهرة بنجاح");
       } catch (err) {
         try {
-          const cachedRaw = localStorage.getItem('cairo_weather_cache');
+          const cachedRaw = localStorage.getItem(weatherCacheKey());
           if (cachedRaw) {
             const cached = JSON.parse(cachedRaw);
             if (cached && cached.timestamp && (Date.now() - cached.timestamp < 3600000)) {
@@ -3240,7 +4454,7 @@
 
       document.getElementById('meta-coords').textContent = `الإحداثيات: ${CITY_CONFIG.lat}° N, ${CITY_CONFIG.lng}° E`;
       document.getElementById('meta-tz').textContent = `المنطقة: ${CITY_CONFIG.timezone}`;
-      document.getElementById('meta-method').textContent = `الطريقة: ${CITY_CONFIG.method} (${CITY_CONFIG.madhab})`;
+      document.getElementById('meta-method').textContent = `الطريقة: ${(typeof window.methodLabel === 'function' ? window.methodLabel(CITY_CONFIG.method, CITY_CONFIG.madhab) : CITY_CONFIG.method + ' (' + CITY_CONFIG.madhab + ')')}`;
 
       updateHijriOffsetUI();
 
@@ -3716,6 +4930,798 @@
         document.getElementById('ramadan-dua-text').textContent = RAMADAN_DUAS[duaIdx];
       }, 10000);
     });
+  </script>
+
+  <script id="v2-features-script">
+    /* ==========================================================================
+       إضافات v2: تغيير المدينة + اختيار صوت الأذان + السبحة الإلكترونية
+       + تذكير الصلاة على النبي ﷺ (مغرب الخميس ← مغرب الجمعة)
+       ملاحظة: محرك الحساب (adhan.js + طريقة الهيئة المصرية + الشافعي) لم يُمسّ.
+       ========================================================================== */
+    (function () {
+      'use strict';
+
+      /* ======================= 1) المدن ======================= */
+      const CITIES = [
+        {
+          group: 'مصر', tz: 'Africa/Cairo', method: 'Egyptian', madhab: 'shafi',
+          items: [
+            { id: 'cairo',      name: 'القاهرة',      nameEn: 'Cairo',        lat: 30.0444, lng: 31.2357 },
+            { id: 'giza',       name: 'الجيزة',       nameEn: 'Giza',         lat: 30.0131, lng: 31.2089 },
+            { id: 'alexandria', name: 'الإسكندرية',   nameEn: 'Alexandria',   lat: 31.2001, lng: 29.9187 },
+            { id: 'tanta',      name: 'طنطا',         nameEn: 'Tanta',        lat: 30.7865, lng: 31.0004 },
+            { id: 'mansoura',   name: 'المنصورة',     nameEn: 'Mansoura',     lat: 31.0409, lng: 31.3785 },
+            { id: 'portsaid',   name: 'بورسعيد',      nameEn: 'Port Said',    lat: 31.2653, lng: 32.3019 },
+            { id: 'ismailia',   name: 'الإسماعيلية',  nameEn: 'Ismailia',     lat: 30.5965, lng: 32.2715 },
+            { id: 'suez',       name: 'السويس',       nameEn: 'Suez',         lat: 29.9668, lng: 32.5498 },
+            { id: 'damietta',   name: 'دمياط',        nameEn: 'Damietta',     lat: 31.4165, lng: 31.8133 },
+            { id: 'zagazig',    name: 'الزقازيق',     nameEn: 'Zagazig',      lat: 30.5877, lng: 31.5020 },
+            { id: 'fayoum',     name: 'الفيوم',       nameEn: 'Fayoum',       lat: 29.3084, lng: 30.8428 },
+            { id: 'benisuef',   name: 'بني سويف',     nameEn: 'Beni Suef',    lat: 29.0661, lng: 31.0994 },
+            { id: 'minya',      name: 'المنيا',       nameEn: 'Minya',        lat: 28.1099, lng: 30.7503 },
+            { id: 'asyut',      name: 'أسيوط',        nameEn: 'Assiut',       lat: 27.1783, lng: 31.1859 },
+            { id: 'sohag',      name: 'سوهاج',        nameEn: 'Sohag',        lat: 26.5591, lng: 31.6957 },
+            { id: 'qena',       name: 'قنا',          nameEn: 'Qena',         lat: 26.1551, lng: 32.7160 },
+            { id: 'luxor',      name: 'الأقصر',       nameEn: 'Luxor',        lat: 25.6872, lng: 32.6396 },
+            { id: 'aswan',      name: 'أسوان',        nameEn: 'Aswan',        lat: 24.0889, lng: 32.8998 },
+            { id: 'hurghada',   name: 'الغردقة',      nameEn: 'Hurghada',     lat: 27.2579, lng: 33.8116 },
+            { id: 'sharm',      name: 'شرم الشيخ',    nameEn: 'Sharm El-Sheikh', lat: 27.9158, lng: 34.3300 },
+            { id: 'matruh',     name: 'مرسى مطروح',   nameEn: 'Marsa Matruh', lat: 31.3543, lng: 27.2373 }
+          ]
+        },
+        {
+          group: 'السعودية', tz: 'Asia/Riyadh', method: 'UmmAlQura', madhab: 'shafi',
+          items: [
+            { id: 'makkah',  name: 'مكة المكرمة',   nameEn: 'Makkah',  lat: 21.4225, lng: 39.8262 },
+            { id: 'madinah', name: 'المدينة المنورة', nameEn: 'Madinah', lat: 24.5247, lng: 39.5692 },
+            { id: 'riyadh',  name: 'الرياض',        nameEn: 'Riyadh',  lat: 24.7136, lng: 46.6753 },
+            { id: 'jeddah',  name: 'جدة',           nameEn: 'Jeddah',  lat: 21.4858, lng: 39.1925 }
+          ]
+        },
+        {
+          group: 'الخليج', tz: 'Asia/Dubai', method: 'Dubai', madhab: 'shafi',
+          items: [
+            { id: 'dubai',    name: 'دبي',      nameEn: 'Dubai',      lat: 25.2048, lng: 55.2708, tz: 'Asia/Dubai',    method: 'Dubai' },
+            { id: 'abudhabi', name: 'أبوظبي',   nameEn: 'Abu Dhabi',  lat: 24.4539, lng: 54.3773, tz: 'Asia/Dubai',    method: 'Dubai' },
+            { id: 'doha',     name: 'الدوحة',   nameEn: 'Doha',       lat: 25.2854, lng: 51.5310, tz: 'Asia/Qatar',    method: 'Qatar' },
+            { id: 'kuwait',   name: 'الكويت',   nameEn: 'Kuwait City', lat: 29.3759, lng: 47.9774, tz: 'Asia/Kuwait',  method: 'Kuwait' },
+            { id: 'manama',   name: 'المنامة',  nameEn: 'Manama',     lat: 26.2285, lng: 50.5860, tz: 'Asia/Bahrain',  method: 'UmmAlQura' },
+            { id: 'muscat',   name: 'مسقط',     nameEn: 'Muscat',     lat: 23.5880, lng: 58.3829, tz: 'Asia/Muscat',   method: 'UmmAlQura' }
+          ]
+        },
+        {
+          group: 'الشام والعراق', tz: 'Asia/Amman', method: 'MuslimWorldLeague', madhab: 'shafi',
+          items: [
+            { id: 'amman',    name: 'عمّان',   nameEn: 'Amman',    lat: 31.9454, lng: 35.9284, tz: 'Asia/Amman' },
+            { id: 'quds',     name: 'القدس',   nameEn: 'Jerusalem', lat: 31.7683, lng: 35.2137, tz: 'Asia/Jerusalem' },
+            { id: 'beirut',   name: 'بيروت',   nameEn: 'Beirut',   lat: 33.8938, lng: 35.5018, tz: 'Asia/Beirut' },
+            { id: 'damascus', name: 'دمشق',    nameEn: 'Damascus', lat: 33.5138, lng: 36.2765, tz: 'Asia/Damascus' },
+            { id: 'baghdad',  name: 'بغداد',   nameEn: 'Baghdad',  lat: 33.3152, lng: 44.3661, tz: 'Asia/Baghdad' }
+          ]
+        },
+        {
+          group: 'أفريقيا', tz: 'Africa/Khartoum', method: 'MuslimWorldLeague', madhab: 'shafi',
+          items: [
+            { id: 'khartoum', name: 'الخرطوم', nameEn: 'Khartoum', lat: 15.5007, lng: 32.5599, tz: 'Africa/Khartoum' },
+            { id: 'tripoli',  name: 'طرابلس',  nameEn: 'Tripoli',  lat: 32.8872, lng: 13.1913, tz: 'Africa/Tripoli' },
+            { id: 'tunis',    name: 'تونس',    nameEn: 'Tunis',    lat: 36.8065, lng: 10.1815, tz: 'Africa/Tunis' },
+            { id: 'algiers',  name: 'الجزائر', nameEn: 'Algiers',  lat: 36.7538, lng: 3.0588,  tz: 'Africa/Algiers' },
+            { id: 'rabat',    name: 'الرباط',  nameEn: 'Rabat',    lat: 34.0209, lng: -6.8416, tz: 'Africa/Casablanca' }
+          ]
+        },
+        {
+          group: 'أوروبا وأمريكا', tz: 'Europe/London', method: 'MuslimWorldLeague', madhab: 'shafi',
+          items: [
+            { id: 'istanbul', name: 'إستانبول', nameEn: 'Istanbul', lat: 41.0082, lng: 28.9784, tz: 'Europe/Istanbul', method: 'Turkey' },
+            { id: 'london',   name: 'لندن',     nameEn: 'London',   lat: 51.5074, lng: -0.1278, tz: 'Europe/London' },
+            { id: 'paris',    name: 'باريس',    nameEn: 'Paris',    lat: 48.8566, lng: 2.3522,  tz: 'Europe/Paris' },
+            { id: 'berlin',   name: 'برلين',    nameEn: 'Berlin',   lat: 52.5200, lng: 13.4050, tz: 'Europe/Berlin' },
+            { id: 'newyork',  name: 'نيويورك',  nameEn: 'New York', lat: 40.7128, lng: -74.0060, tz: 'America/New_York', method: 'NorthAmerica' },
+            { id: 'toronto',  name: 'تورنتو',   nameEn: 'Toronto',  lat: 43.6532, lng: -79.3832, tz: 'America/Toronto', method: 'NorthAmerica' }
+          ]
+        },
+        {
+          group: 'آسيا وأوقيانوسيا', tz: 'Asia/Kuala_Lumpur', method: 'MuslimWorldLeague', madhab: 'shafi',
+          items: [
+            { id: 'kualalumpur', name: 'كوالالمبور', nameEn: 'Kuala Lumpur', lat: 3.1390, lng: 101.6869, tz: 'Asia/Kuala_Lumpur' },
+            { id: 'jakarta',     name: 'جاكرتا',     nameEn: 'Jakarta',      lat: -6.2088, lng: 106.8456, tz: 'Asia/Jakarta' },
+            { id: 'karachi',     name: 'كراتشي',     nameEn: 'Karachi',      lat: 24.8607, lng: 67.0011, tz: 'Asia/Karachi', method: 'Karachi' },
+            { id: 'dhaka',       name: 'دكا',        nameEn: 'Dhaka',        lat: 23.8103, lng: 90.4125, tz: 'Asia/Dhaka',   method: 'Karachi' },
+            { id: 'sydney',      name: 'سيدني',      nameEn: 'Sydney',       lat: -33.8688, lng: 151.2093, tz: 'Australia/Sydney' }
+          ]
+        }
+      ];
+
+      const METHOD_LABELS = {
+        Egyptian: 'الهيئة المصرية العامة للمساحة',
+        UmmAlQura: 'تقويم أم القرى — مكة المكرمة',
+        MuslimWorldLeague: 'رابطة العالم الإسلامي',
+        Dubai: 'دائرة الشؤون الإسلامية بدبي',
+        Qatar: 'التقويم القطري',
+        Kuwait: 'وزارة الأوقاف الكويتية',
+        Karachi: 'جامعة العلوم الإسلامية بكراتشي',
+        NorthAmerica: 'الجمعية الإسلامية لأمريكا الشمالية (ISNA)',
+        Turkey: 'رئاسة الشؤون الدينية التركية',
+        MoonsightingCommittee: 'لجنة رؤية الهلال',
+        Singapore: 'مجلس علماء الإسلام بسنغافورة',
+        Tehran: 'جامعة طهران',
+        Other: 'طريقة مخصصة'
+      };
+
+      function allCities() {
+        const out = [];
+        CITIES.forEach(g => g.items.forEach(c => out.push(Object.assign({
+          tz: g.tz, method: g.method, madhab: g.madhab
+        }, c))));
+        return out;
+      }
+
+      function findCity(id) {
+        return allCities().filter(c => c.id === id)[0] || null;
+      }
+
+      function currentCityId() {
+        return (CITY_CONFIG && CITY_CONFIG.id) ? CITY_CONFIG.id : 'cairo';
+      }
+
+      function methodLabel(method, madhab) {
+        const m = METHOD_LABELS[method] || method || 'الهيئة المصرية العامة للمساحة';
+        const f = (String(madhab || 'shafi').toLowerCase() === 'hanafi') ? 'حنفي' : 'شافعي';
+        return m + ' (' + f + ')';
+      }
+
+      /* ---------- نافذة اختيار المدينة ---------- */
+      function renderCityList(filter) {
+        const box = document.getElementById('city-list');
+        if (!box) return;
+        const q = String(filter || '').trim().toLowerCase();
+        const cur = currentCityId();
+        let html = '';
+        CITIES.forEach(g => {
+          const items = g.items.filter(c => !q ||
+            c.name.indexOf(q) !== -1 ||
+            c.nameEn.toLowerCase().indexOf(q) !== -1 ||
+            c.id.indexOf(q) !== -1);
+          if (!items.length) return;
+          html += '<div><div class="v2-city-group-title">' + g.group + '</div><div class="v2-city-grid">' +
+            items.map(c => '<button type="button" class="v2-city-item' + (c.id === cur ? ' is-on' : '') +
+              '" onclick="selectCity(\'' + c.id + '\')"><span>' + c.name + '</span><span class="cc">' + c.nameEn + '</span></button>').join('') +
+            '</div></div>';
+        });
+        box.innerHTML = html || '<div class="v2-empty">لا توجد مدينة بهذا الاسم</div>';
+      }
+
+      function openCityModal() {
+        renderCityList('');
+        const s = document.getElementById('city-search');
+        if (s) s.value = '';
+        document.getElementById('city-modal').classList.add('is-open');
+        setTimeout(() => { if (s) s.focus(); }, 60);
+      }
+
+      function closeCityModal() {
+        document.getElementById('city-modal').classList.remove('is-open');
+      }
+
+      function filterCityList(v) {
+        renderCityList(v);
+      }
+
+      function selectCity(id) {
+        closeCityModal();
+        applyCity(id);
+      }
+
+      function applyCity(id, opts) {
+        const city = findCity(id) || findCity('cairo');
+        const options = opts || {};
+
+        CITY_CONFIG.id = city.id;
+        CITY_CONFIG.name = city.name;
+        CITY_CONFIG.nameEn = city.nameEn;
+        CITY_CONFIG.lat = city.lat;
+        CITY_CONFIG.lng = city.lng;
+        CITY_CONFIG.timezone = city.tz;
+        CITY_CONFIG.method = city.method;
+        CITY_CONFIG.madhab = city.madhab;
+
+        try {
+          localStorage.setItem('cairo_city_key', city.id);
+          localStorage.setItem('cairo_city_cfg', JSON.stringify({
+            id: city.id, name: city.name, nameEn: city.nameEn, lat: city.lat, lng: city.lng,
+            timezone: city.tz, method: city.method, madhab: city.madhab
+          }));
+        } catch (e) {}
+
+        /* مسح كاش المواقيت (المفتاح نفسه يحتوي إحداثيات المدينة، والمسح احتياط) */
+        try {
+          Object.keys(localStorage).forEach(k => {
+            if (k.indexOf('cairo_prayer_cache_') === 0) localStorage.removeItem(k);
+          });
+        } catch (e) {}
+
+        salawatDayCache.clear();
+
+        /* تحديث نصوص المدينة */
+        const lbl = document.getElementById('city-btn-label');
+        if (lbl) lbl.textContent = city.name;
+
+        const sub = document.getElementById('app-sub-heading');
+        if (sub) sub.textContent = (METHOD_LABELS[city.method] || city.method) + ' • التقويم الهجري (أم القرى)';
+
+        const wt = document.getElementById('weather-city-title');
+        if (wt) wt.textContent = 'الطقس في ' + city.name + ' الآن';
+
+        const pm = document.getElementById('print-footer-method');
+        if (pm) pm.textContent = 'طريقة الحساب: ' + methodLabel(city.method, city.madhab);
+
+        const mm = document.getElementById('meta-method');
+        if (mm) mm.textContent = 'الطريقة: ' + methodLabel(city.method, city.madhab);
+
+        const wl = document.getElementById('weather-status-label');
+        if (wl) wl.textContent = 'جارٍ التحديث...';
+
+        renderCurrentMonth(true);
+        updateLiveTimers();
+        fetchCairoWeather(true);
+        updateSalawatCard(true);
+
+        if (!options.silent) {
+          showToast('تم تغيير المدينة إلى ' + city.name + ' — المواقيت والطقس اتحدّثوا ✔️');
+        }
+      }
+
+      /* ======================= 2) أصوات الأذان ======================= */
+      const ADHAN_VOICES = [
+        { id: 'azan1', label: 'المؤذن ١', url: 'https://www.islamcan.com/audio/adhan/azan1.mp3' },
+        { id: 'azan2', label: 'المؤذن ٢', url: 'https://www.islamcan.com/audio/adhan/azan2.mp3' },
+        { id: 'azan3', label: 'المؤذن ٣', url: 'https://www.islamcan.com/audio/adhan/azan3.mp3' },
+        { id: 'azan4', label: 'المؤذن ٤', url: 'https://www.islamcan.com/audio/adhan/azan4.mp3' }
+      ];
+
+      const DEFAULT_VOICES = { general: 'azan2', fajr: 'azan1' };
+      let previewTimer = null;
+
+      function adhanVoiceState() {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem('cairo_adhan_voice') || 'null'); } catch (e) {}
+        const st = Object.assign({}, DEFAULT_VOICES, (saved && typeof saved === 'object') ? saved : {});
+        if (!ADHAN_VOICES.filter(v => v.id === st.general)[0]) st.general = DEFAULT_VOICES.general;
+        if (!ADHAN_VOICES.filter(v => v.id === st.fajr)[0]) st.fajr = DEFAULT_VOICES.fajr;
+        return st;
+      }
+
+      function adhanAudioEl(type) {
+        return document.getElementById(type === 'fajr' ? 'audio-adhan-fajr' : 'audio-adhan-general');
+      }
+
+      function applyAdhanVoice(type) {
+        const st = adhanVoiceState();
+        const voice = ADHAN_VOICES.filter(v => v.id === st[type])[0] || ADHAN_VOICES[0];
+        const el = adhanAudioEl(type);
+        if (!el) return;
+        el.src = voice.url;
+        try { el.load(); } catch (e) {}
+      }
+
+      function applyAdhanVolume() {
+        const raw = parseInt(localStorage.getItem('cairo_adhan_volume') || '100', 10);
+        const vol = isNaN(raw) ? 100 : Math.max(0, Math.min(100, raw));
+        ['general', 'fajr'].forEach(t => {
+          const el = adhanAudioEl(t);
+          if (el) el.volume = vol / 100;
+        });
+        const slider = document.getElementById('adhan-volume');
+        const out = document.getElementById('adhan-volume-val');
+        if (slider) slider.value = String(vol);
+        if (out) out.textContent = vol + '%';
+      }
+
+      function setAdhanVolume(v) {
+        const vol = Math.max(0, Math.min(100, parseInt(v, 10) || 0));
+        try { localStorage.setItem('cairo_adhan_volume', String(vol)); } catch (e) {}
+        applyAdhanVolume();
+      }
+
+      function renderAdhanVoiceChips() {
+        const st = adhanVoiceState();
+        ['general', 'fajr'].forEach(type => {
+          const box = document.getElementById('avp-chips-' + type);
+          if (!box) return;
+          box.innerHTML = ADHAN_VOICES.map(v =>
+            '<button type="button" class="avp-chip' + (st[type] === v.id ? ' is-on' : '') +
+            '" onclick="setAdhanVoice(\'' + type + '\',\'' + v.id + '\')" title="' + v.url + '">' +
+            v.label + '</button>').join('');
+        });
+      }
+
+      function setAdhanVoice(type, id) {
+        const voice = ADHAN_VOICES.filter(v => v.id === id)[0];
+        if (!voice) return;
+        const st = adhanVoiceState();
+        st[type] = id;
+        try { localStorage.setItem('cairo_adhan_voice', JSON.stringify(st)); } catch (e) {}
+        applyAdhanVoice(type);
+        renderAdhanVoiceChips();
+        showToast((type === 'fajr' ? 'تم اختيار صوت أذان الفجر: ' : 'تم اختيار صوت الأذان العام: ') + voice.label + ' ✔️');
+      }
+
+      function toggleAdhanPanel() {
+        const panel = document.getElementById('adhan-voice-panel');
+        if (!panel) return;
+        const open = panel.classList.toggle('is-open');
+        const btn = document.getElementById('btn-adhan-voices');
+        if (btn) btn.classList.toggle('playing', open);
+      }
+
+      function previewAdhanVoice(type) {
+        stopAllAdhanAudio();
+        applyAdhanVoice(type);
+        const el = adhanAudioEl(type);
+        if (!el) return;
+        applyAdhanVolume();
+        el.currentTime = 0;
+        el.play().then(() => {
+          showToast('تجربة الصوت لمدة ١٢ ثانية 🎧');
+          if (previewTimer) clearTimeout(previewTimer);
+          previewTimer = setTimeout(() => {
+            try { el.pause(); el.currentTime = 0; } catch (e) {}
+          }, 12000);
+        }).catch(() => {
+          showToast('تعذّر تشغيل الصوت — اسمح بالصوت في المتصفح وحاول تاني');
+        });
+      }
+
+      /* ======================= 3) السبحة الإلكترونية ======================= */
+      const DHIKR_LIST = [
+        { id: 'subhan',  text: 'سبحان الله' },
+        { id: 'hamd',    text: 'الحمد لله' },
+        { id: 'akbar',   text: 'الله أكبر' },
+        { id: 'tahlil',  text: 'لا إله إلا الله' },
+        { id: 'salawat', text: 'اللهم صلِّ على محمد' }
+      ];
+
+      const TASBIH_TARGETS = [33, 99, 100, 1000];
+
+      function tasbihState() {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem('cairo_tasbih_v1') || 'null'); } catch (e) {}
+        const st = Object.assign({
+          count: 0, total: 0, dhikr: 'subhan', target: 33, vib: true,
+          byDhikr: {}, todayIso: '', todayCount: 0
+        }, (saved && typeof saved === 'object') ? saved : {});
+        if (!st.byDhikr || typeof st.byDhikr !== 'object') st.byDhikr = {};
+        return st;
+      }
+
+      function saveTasbih(st) {
+        try { localStorage.setItem('cairo_tasbih_v1', JSON.stringify(st)); } catch (e) {}
+      }
+
+      function todayIso() {
+        try { return getFormatters().gregorianNumeric.format(new Date()); } catch (e) { return ''; }
+      }
+
+      let tasbihAudioCtx = null;
+
+      function tasbihTick() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          tasbihAudioCtx = tasbihAudioCtx || new Ctx();
+          const osc = tasbihAudioCtx.createOscillator();
+          const gain = tasbihAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 880;
+          gain.gain.value = 0.05;
+          osc.connect(gain);
+          gain.connect(tasbihAudioCtx.destination);
+          osc.start();
+          gain.gain.exponentialRampToValueAtTime(0.0001, tasbihAudioCtx.currentTime + 0.07);
+          osc.stop(tasbihAudioCtx.currentTime + 0.08);
+        } catch (e) {}
+      }
+
+      function hapticLight() {
+        const st = tasbihState();
+        if (!st.vib) return;
+        let didVibrate = false;
+        const ua = navigator.userActivation;
+        const gestureOk = !ua || ua.hasBeenActive === true;
+        if (navigator.vibrate && gestureOk) {
+          try { didVibrate = navigator.vibrate(12); } catch (e) { didVibrate = false; }
+        }
+        if (!didVibrate) tasbihTick();
+        const btn = document.getElementById('tasbih-btn');
+        if (btn) {
+          btn.classList.remove('pulse');
+          void btn.offsetWidth;
+          btn.classList.add('pulse');
+        }
+      }
+
+      function renderTasbih() {
+        const st = tasbihState();
+        if (st.todayIso !== todayIso()) {
+          st.todayIso = todayIso();
+          st.todayCount = 0;
+          saveTasbih(st);
+        }
+        const dhikr = DHIKR_LIST.filter(d => d.id === st.dhikr)[0] || DHIKR_LIST[0];
+        const nameEl = document.getElementById('tb-dhikr-name');
+        if (nameEl) nameEl.textContent = dhikr.text;
+
+        const cnt = document.getElementById('tb-count');
+        if (cnt) cnt.textContent = String(st.count);
+
+        const btn = document.getElementById('tasbih-btn');
+        if (btn) {
+          const pct = st.target ? Math.min(100, Math.round((st.count / st.target) * 100)) : 0;
+          btn.style.setProperty('--p', String(pct));
+        }
+
+        const bar = document.getElementById('tb-progress-bar');
+        if (bar) {
+          const pct = st.target ? Math.min(100, Math.round((st.count / st.target) * 100)) : 0;
+          bar.style.width = pct + '%';
+        }
+
+        const tBox = document.getElementById('tb-targets');
+        if (tBox) {
+          tBox.innerHTML = TASBIH_TARGETS.map(t =>
+            '<button type="button" class="tb-chip' + (st.target === t ? ' is-on' : '') +
+            '" onclick="setTasbihTarget(' + t + ')">' + t + '</button>').join('') +
+            '<button type="button" class="tb-chip' + (!st.target ? ' is-on' : '') +
+            '" onclick="setTasbihTarget(0)">بدون هدف</button>';
+        }
+
+        const list = document.getElementById('tb-dhikr-list');
+        if (list) {
+          list.innerHTML = DHIKR_LIST.map(d =>
+            '<button type="button" class="tb-dhikr-item' + (d.id === st.dhikr ? ' is-on' : '') +
+            '" onclick="setTasbihDhikr(\'' + d.id + '\')"><span>' + d.text + '</span>' +
+            '<span class="cnt">' + (st.byDhikr[d.id] || 0) + '</span></button>').join('');
+        }
+
+        const stats = document.getElementById('tb-stats');
+        if (stats) {
+          stats.innerHTML =
+            '<div class="tb-stat-row"><span>اليوم</span><strong>' + (st.todayCount || 0) + '</strong></div>' +
+            '<div class="tb-stat-row"><span>إجمالي كل الأذكار</span><strong>' + (st.total || 0) + '</strong></div>' +
+            '<div class="tb-stat-row"><span>الهدف الحالي</span><strong>' + (st.target ? st.target : 'بدون') + '</strong></div>';
+        }
+
+        const vibLbl = document.getElementById('tb-vib-label');
+        if (vibLbl) vibLbl.textContent = 'الاهتزاز: ' + (st.vib ? 'مفعّل' : 'موقوف');
+        const vibStatus = document.getElementById('tb-vib-status');
+        if (vibStatus) vibStatus.textContent = st.vib ? 'اهتزاز خفيف مع كل ضغطة' : 'الاهتزاز موقوف';
+        const vibBtn = document.getElementById('tb-vib-toggle');
+        if (vibBtn) vibBtn.classList.toggle('btn-primary', !!st.vib);
+      }
+
+      function tasbihTap() {
+        const st = tasbihState();
+        st.count = (st.count || 0) + 1;
+        st.total = (st.total || 0) + 1;
+        if (st.todayIso !== todayIso()) { st.todayIso = todayIso(); st.todayCount = 0; }
+        st.todayCount = (st.todayCount || 0) + 1;
+        st.byDhikr[st.dhikr] = (st.byDhikr[st.dhikr] || 0) + 1;
+        saveTasbih(st);
+        hapticLight();
+        renderTasbih();
+        if (st.target && st.count === st.target) {
+          showToast('بلغت الهدف: ' + st.target + ' مرة — تقبّل الله 🌿');
+        }
+      }
+
+      function tasbihReset() {
+        const st = tasbihState();
+        st.count = 0;
+        saveTasbih(st);
+        renderTasbih();
+        showToast('تم تصفير عدّاد الذكر الحالي (الإجمالي محفوظ)');
+      }
+
+      function setTasbihDhikr(id) {
+        const st = tasbihState();
+        st.dhikr = id;
+        st.count = 0;
+        saveTasbih(st);
+        renderTasbih();
+      }
+
+      function setTasbihTarget(n) {
+        const st = tasbihState();
+        st.target = Number(n) || 0;
+        saveTasbih(st);
+        renderTasbih();
+      }
+
+      function toggleTasbihVibration() {
+        const st = tasbihState();
+        st.vib = !st.vib;
+        saveTasbih(st);
+        renderTasbih();
+        showToast(st.vib ? 'تم تشغيل الاهتزاز' : 'تم إيقاف الاهتزاز');
+        if (st.vib) hapticLight();
+      }
+
+      /* ======================= 4) الصلاة على النبي ﷺ ======================= */
+      const SALAWAT_KEY = 'cairo_salawat_v1';
+      const salawatDayCache = new Map();
+
+      function salawatState() {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(SALAWAT_KEY) || 'null'); } catch (e) {}
+        return Object.assign({ window: '', count: 0, total: 0 }, (saved && typeof saved === 'object') ? saved : {});
+      }
+
+      function saveSalawat(st) {
+        try { localStorage.setItem(SALAWAT_KEY, JSON.stringify(st)); } catch (e) {}
+      }
+
+      function dayCalc(dateObj) {
+        const iso = getFormatters().gregorianNumeric.format(dateObj);
+        if (salawatDayCache.has(iso)) return salawatDayCache.get(iso);
+        const h = getHijriComponents(dateObj);
+        const calc = calculateSingleDayTimes(dateObj, h.hYear, h.hMonth, h.hDay);
+        salawatDayCache.set(iso, calc);
+        return calc;
+      }
+
+      function getSalawatWindow(nowMs) {
+        const fmts = getFormatters();
+        for (let i = 0; i <= 7; i++) {
+          const d = new Date(nowMs - i * 86400000);
+          if (fmts.weekdayShortEn.format(d) !== 'Thu') continue;
+          const thu = dayCalc(d);
+          if (thu.rawEpochs.maghrib <= nowMs) {
+            const fri = dayCalc(new Date(d.getTime() + 86400000));
+            return {
+              active: nowMs < fri.rawEpochs.maghrib,
+              start: thu.rawEpochs.maghrib,
+              end: fri.rawEpochs.maghrib,
+              key: thu.isoDate
+            };
+          }
+        }
+        for (let i = 0; i <= 8; i++) {
+          const d = new Date(nowMs + i * 86400000);
+          if (fmts.weekdayShortEn.format(d) !== 'Thu') continue;
+          const thu = dayCalc(d);
+          const fri = dayCalc(new Date(d.getTime() + 86400000));
+          return { active: false, start: thu.rawEpochs.maghrib, end: fri.rawEpochs.maghrib, key: thu.isoDate };
+        }
+        return { active: false, start: null, end: null, key: '' };
+      }
+
+      function remainText(ms) {
+        if (!(ms > 0)) return 'الآن';
+        const d = Math.floor(ms / 86400000);
+        const h = Math.floor((ms % 86400000) / 3600000);
+        const m = Math.floor((ms % 3600000) / 60000);
+        if (d > 0) return d + ' يوم و ' + h + ' ساعة';
+        if (h > 0) return h + ' ساعة و ' + m + ' دقيقة';
+        return m + ' دقيقة';
+      }
+
+      function updateNotifyBtn() {
+        const btn = document.getElementById('salawat-notify-btn');
+        if (!btn) return;
+        const granted = ('Notification' in window) && Notification.permission === 'granted';
+        btn.textContent = granted ? 'الإشعار مفعّل ✔' : 'تفعيل الإشعار';
+      }
+
+      function updateSalawatCard(force) {
+        const nowMs = Date.now();
+        const win = getSalawatWindow(nowMs);
+        const st = salawatState();
+
+        if (win.key && st.window !== win.key) {
+          st.window = win.key;
+          st.count = 0;
+          saveSalawat(st);
+        }
+
+        const card = document.getElementById('salawat-card');
+        if (card) {
+          card.classList.toggle('is-active', !!win.active);
+          card.classList.toggle('is-off', !win.active);
+        }
+
+        const badge = document.getElementById('salawat-badge');
+        if (badge) {
+          badge.textContent = win.active
+            ? 'الوقت مستجاب الآن'
+            : (win.start ? 'يبدأ بعد ' + remainText(win.start - nowMs) : 'من مغرب الخميس');
+        }
+
+        const cnt = document.getElementById('salawat-count');
+        if (cnt) cnt.textContent = String(st.count || 0);
+
+        const tot = document.getElementById('salawat-total');
+        if (tot) tot.textContent = 'الإجمالي: ' + (st.total || 0);
+
+        const lbl = document.getElementById('salawat-count-lbl');
+        if (lbl) lbl.textContent = win.active ? 'مرة في هذا الوقت المبارك' : 'مرة (يُحسب لك في وقت الخميس)';
+
+        const note = document.getElementById('salawat-note');
+        if (note) {
+          if (win.active) {
+            note.textContent = 'الوقت مستجاب: من مغرب الخميس إلى مغرب الجمعة — أكثر من الصلاة على النبي ﷺ.';
+          } else if (win.start) {
+            const startStr = getFormatters().gregorianAr.format(new Date(win.start));
+            note.textContent = 'يبدأ من مغرب الخميس ' + startStr + ' وينتهي بمغرب الجمعة.';
+          }
+        }
+
+        if (win.active && win.key) maybeNotifySalawat(win, force);
+      }
+
+      function maybeNotifySalawat(win) {
+        const flag = 'cairo_salawat_notified_' + win.key;
+        try {
+          if (localStorage.getItem(flag) === '1') return;
+          localStorage.setItem(flag, '1');
+        } catch (e) {}
+        showToast('دخل وقت الصلاة على النبي ﷺ — من مغرب الخميس إلى مغرب الجمعة 🌿');
+        try {
+          if (('Notification' in window) && Notification.permission === 'granted') {
+            new Notification('الصلاة على النبي ﷺ', {
+              body: 'بدأ وقت الإكثار من الصلاة على النبي من مغرب الخميس إلى مغرب الجمعة.',
+              tag: 'salawat-window'
+            });
+          }
+        } catch (e) {}
+      }
+
+      function salawatAdd() {
+        const st = salawatState();
+        const win = getSalawatWindow(Date.now());
+        if (win.key && st.window !== win.key) { st.window = win.key; st.count = 0; }
+        st.count = (st.count || 0) + 1;
+        st.total = (st.total || 0) + 1;
+        saveSalawat(st);
+        updateSalawatCard();
+        hapticLight();
+      }
+
+      function salawatReset() {
+        const st = salawatState();
+        st.count = 0;
+        saveSalawat(st);
+        updateSalawatCard();
+        showToast('تم تصفير عدّاد هذا الوقت (الإجمالي محفوظ)');
+      }
+
+      function enableSalawatNotification() {
+        if (!('Notification' in window)) {
+          showToast('المتصفح لا يدعم الإشعارات — التذكير داخل الصفحة شغّال');
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          showToast('الإشعارات مفعّلة بالفعل ✔');
+          return;
+        }
+        if (Notification.permission === 'denied') {
+          showToast('الإشعارات مرفوضة من إعدادات المتصفح — التذكير داخل الصفحة شغّال');
+          return;
+        }
+        try {
+          Notification.requestPermission().then(p => {
+            showToast(p === 'granted'
+              ? 'تم تفعيل إشعارات الصلاة على النبي ✔'
+              : 'لم يتم السماح بالإشعارات — التذكير داخل الصفحة شغّال');
+            updateNotifyBtn();
+          });
+        } catch (e) {
+          showToast('تعذّر طلب إذن الإشعارات في هذا المتصفح');
+        }
+      }
+
+      /* ======================= 5) نمط الواجهة ======================= */
+      function setUiStyle(name, silent) {
+        const style = (name === 'modern') ? 'modern' : 'vintage';
+        document.documentElement.setAttribute('data-ui', style);
+        try { localStorage.setItem('cairo_ui_style', style); } catch (e) {}
+        document.querySelectorAll('.ui-style-btn').forEach(b => {
+          b.classList.toggle('is-on', b.getAttribute('data-ui-style') === style);
+        });
+        if (!silent) {
+          showToast(style === 'vintage'
+            ? 'تم تفعيل الواجهة الإسلامية العتيقة 🕌'
+            : 'تم تفعيل الواجهة الحديثة ✨');
+        }
+      }
+
+      /* ======================= 5ب) التبويبات ======================= */
+      function switchView(name) {
+        const isTasbih = name === 'tasbih';
+        document.body.classList.toggle('view-tasbih-active', isTasbih);
+        document.querySelectorAll('.view-tab').forEach(b => {
+          const on = b.getAttribute('data-view') === name;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        try { localStorage.setItem('cairo_view_pref', name); } catch (e) {}
+        if (isTasbih) renderTasbih();
+      }
+
+      /* ======================= 6) التشغيل ======================= */
+      function initV2Features() {
+        /* المدينة المحفوظة */
+        let savedCity = null;
+        try { savedCity = localStorage.getItem('cairo_city_key'); } catch (e) {}
+        const city = findCity(savedCity || currentCityId());
+        if (city && city.id !== currentCityId()) {
+          applyCity(city.id, { silent: true });
+        } else {
+          const lbl = document.getElementById('city-btn-label');
+          if (lbl) lbl.textContent = CITY_CONFIG.name;
+          const sub = document.getElementById('app-sub-heading');
+          if (sub) sub.textContent = (METHOD_LABELS[CITY_CONFIG.method] || CITY_CONFIG.method) + ' • التقويم الهجري (أم القرى)';
+          const wt = document.getElementById('weather-city-title');
+          if (wt) wt.textContent = 'الطقس في ' + CITY_CONFIG.name + ' الآن';
+          const mm = document.getElementById('meta-method');
+          if (mm) mm.textContent = 'الطريقة: ' + methodLabel(CITY_CONFIG.method, CITY_CONFIG.madhab);
+        }
+
+        renderCityList('');
+        renderAdhanVoiceChips();
+        applyAdhanVoice('general');
+        applyAdhanVoice('fajr');
+        applyAdhanVolume();
+        renderTasbih();
+        updateNotifyBtn();
+        updateSalawatCard(true);
+
+        let savedUi = 'vintage';
+        try { savedUi = localStorage.getItem('cairo_ui_style') || 'vintage'; } catch (e) {}
+        setUiStyle(savedUi, true);
+
+        let savedView = 'prayer';
+        try { savedView = localStorage.getItem('cairo_view_pref') || 'prayer'; } catch (e) {}
+        switchView(savedView === 'tasbih' ? 'tasbih' : 'prayer');
+
+        setInterval(() => updateSalawatCard(), 1000);
+
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') closeCityModal();
+        });
+      }
+
+      /* ======================= 7) تصدير للاستخدام من الـHTML ======================= */
+      window.switchView = switchView;
+      window.setUiStyle = setUiStyle;
+      window.openCityModal = openCityModal;
+      window.closeCityModal = closeCityModal;
+      window.filterCityList = filterCityList;
+      window.selectCity = selectCity;
+      window.applyCity = applyCity;
+      window.toggleAdhanPanel = toggleAdhanPanel;
+      window.setAdhanVoice = setAdhanVoice;
+      window.setAdhanVolume = setAdhanVolume;
+      window.previewAdhanVoice = previewAdhanVoice;
+      window.tasbihTap = tasbihTap;
+      window.tasbihReset = tasbihReset;
+      window.setTasbihDhikr = setTasbihDhikr;
+      window.setTasbihTarget = setTasbihTarget;
+      window.toggleTasbihVibration = toggleTasbihVibration;
+      window.salawatAdd = salawatAdd;
+      window.salawatReset = salawatReset;
+      window.enableSalawatNotification = enableSalawatNotification;
+      window.methodLabel = methodLabel;
+      window.weatherCacheKey = function () {
+        const slug = String(CITY_CONFIG.nameEn || 'cairo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        return 'cairo_weather_cache_' + slug;
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initV2Features);
+      } else {
+        initV2Features();
+      }
+    })();
   </script>
 
   <script>
