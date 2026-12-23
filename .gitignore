@@ -1,0 +1,4 @@
+android/build/
+*.p12
+*.keystore
+*.jks
